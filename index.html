@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logic Reasoning Simulator — Implikasi &amp; Bi-Implikasi Multi-Operan</title>
+  <meta
+    name="description"
+    content="Aplikasi simulasi penalaran logika sederhana bertema pendidikan untuk menguji ekspresi Implikasi (→) dan Bi-Implikasi (↔) dengan lebih dari 2 operan."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ==================== HALAMAN LOGIN ==================== -->
+  <section id="login-screen" class="login-screen" aria-labelledby="login-title">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-icon" aria-hidden="true">→<span>↔</span></div>
+        <div>
+          <span class="brand-eyebrow">Sistem Simulasi Akademik</span>
+          <h1 id="login-title">Logic Reasoning Simulator</h1>
+        </div>
+      </div>
+
+      <p class="login-desc">
+        Masuk untuk mengakses program evaluasi <strong>Kehadiran &amp; Kelulusan Mahasiswa</strong> (aturan <strong>nilai &lt; 80 tidak lulus</strong>) menggunakan metode <strong>Implikasi (<code>→</code>)</strong> dan <strong>Bi-Implikasi (<code>↔</code>)</strong>.
+      </p>
+
+      <form id="login-form" class="login-form" novalidate>
+        <div class="form-field">
+          <label for="login-username">Username</label>
+          <input
+            id="login-username"
+            name="username"
+            type="text"
+            class="text-input"
+            placeholder="Masukkan username"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="login-password">Password</label>
+          <div class="password-wrap">
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              class="text-input"
+              placeholder="Masukkan password"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              id="btn-toggle-pw"
+              type="button"
+              class="btn-eye"
+              aria-label="Tampilkan atau sembunyikan password"
+              title="Tampilkan/sembunyikan password"
+            >
+              Lihat
+            </button>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="login-remember" type="checkbox" />
+          <span>Ingat sesi login di browser ini</span>
+        </label>
+
+        <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+
+        <button type="submit" class="btn btn-primary login-submit">
+          Masuk ke Simulator
+        </button>
+      </form>
+
+      <p class="login-footnote">
+        Autentikasi demo sisi klien (<em>client-side</em>) untuk keperluan simulasi dan laporan akademik.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== APLIKASI UTAMA ==================== -->
+  <div id="app-shell" class="app-shell hidden">
+  <!-- Header Utama -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">→<span>↔</span></div>
+        <div>
+          <span class="brand-eyebrow">Studi Kasus Kehadiran &amp; Kelulusan Mahasiswa</span>
+          <h1>Logic Reasoning Simulator</h1>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <nav class="main-nav" role="tablist" aria-label="Navigasi utama">
+          <button
+            id="tab-students"
+            class="nav-btn active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="view-students"
+            type="button"
+          >
+            Evaluasi Mahasiswa
+          </button>
+          <button
+            id="tab-simulator"
+            class="nav-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-simulator"
+            type="button"
+          >
+            Simulator Logika
+          </button>
+          <button
+            id="tab-guide"
+            class="nav-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-guide"
+            type="button"
+          >
+            Materi &amp; Laporan
+          </button>
+        </nav>
+
+        <div class="user-area">
+          <span class="user-pill" title="Pengguna aktif">
+            <i class="user-dot" aria-hidden="true"></i>
+            <span id="active-username">admin</span>
+          </span>
+          <button id="btn-logout" type="button" class="btn btn-ghost btn-sm btn-logout">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== VIEW 0: EVALUASI MAHASISWA ==================== -->
+    <section id="view-students" class="view active" role="tabpanel" aria-labelledby="tab-students">
+      <div class="intro-strip">
+        <p class="intro-lead">
+          Evaluasi status <strong>kelulusan mahasiswa</strong> berdasarkan <strong>kehadiran</strong> dan <strong>nilai akhir</strong> (ketentuan: <strong>nilai &lt; 80 tidak lulus</strong>) dengan metode logika <strong>Implikasi (<code>→</code>)</strong> dan <strong>Bi-Implikasi (<code>↔</code>)</strong>.
+        </p>
+      </div>
+
+      <!-- Ringkasan Statistik -->
+      <div class="stats-grid" aria-label="Ringkasan data mahasiswa">
+        <div class="stat-card">
+          <span class="stat-label">Total Mahasiswa</span>
+          <strong id="stat-total" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card stat-true">
+          <span class="stat-label">Lulus (Nilai ≥ 80)</span>
+          <strong id="stat-passed" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card stat-false">
+          <span class="stat-label">Tidak Lulus</span>
+          <strong id="stat-failed" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card stat-accent">
+          <span class="stat-label">Rata-rata Nilai</span>
+          <strong id="stat-avg" class="stat-value">0</strong>
+        </div>
+      </div>
+
+      <!-- Grid Input & Pratinjau Evaluasi Logika -->
+      <div class="grid-student-main">
+        <!-- Form Input Mahasiswa -->
+        <section class="card input-card" aria-labelledby="heading-stu-form">
+          <div class="card-head">
+            <div>
+              <h2 id="heading-stu-form"><span class="step-idx">01</span> Input Data Mahasiswa</h2>
+              <p class="helper-text">
+                Batas kelulusan tetap: <strong>Nilai ≥ 80</strong> (di bawah 80 otomatis <strong>Tidak Lulus</strong>).
+              </p>
+            </div>
+            <span class="scope-badge">KKM · 80</span>
+          </div>
+
+          <form id="student-form" class="student-form" novalidate>
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="stu-name">Nama Mahasiswa</label>
+                <input id="stu-name" type="text" class="text-input" placeholder="Contoh: Raka Saputra" required />
+              </div>
+              <div class="form-field">
+                <label for="stu-nim">NIM (Opsional)</label>
+                <input id="stu-nim" type="text" class="text-input" placeholder="Contoh: 2310114006" />
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="form-field">
+                <label for="stu-attendance">Kehadiran (%)</label>
+                <input id="stu-attendance" type="number" class="text-input num-input" min="0" max="100" value="85" required />
+              </div>
+              <div class="form-field">
+                <label for="stu-score">Nilai Akhir (0–100)</label>
+                <input id="stu-score" type="number" class="text-input num-input" min="0" max="100" value="75" required />
+              </div>
+              <div class="form-field">
+                <label for="stu-min-att">Batas Hadir (%)</label>
+                <input id="stu-min-att" type="number" class="text-input num-input" min="1" max="100" value="75" required />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="stu-method">Metode Logika</label>
+                <select id="stu-method" class="text-input">
+                  <option value="imp-right">Implikasi Kanan: P → (Q → R)</option>
+                  <option value="imp-left">Implikasi Kiri: (P → Q) → R</option>
+                  <option value="iff">Bi-Implikasi: P ↔ Q ↔ R</option>
+                  <option value="mixed">Campuran: (P → Q) ↔ R</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="stu-claim">Nilai Klaim Kelulusan (R)</label>
+                <select id="stu-claim" class="text-input">
+                  <option value="auto">Otomatis (sesuai aturan akademik)</option>
+                  <option value="true">Uji klaim: Lulus (T)</option>
+                  <option value="false">Uji klaim: Tidak Lulus (F)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="stu-error" class="alert alert-error hidden" role="alert"></div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">
+                Simpan ke Rekap Mahasiswa
+              </button>
+              <button id="btn-open-in-sim" type="button" class="btn btn-outline">
+                Lihat di Simulator Logika
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Hasil Evaluasi Langsung -->
+        <section class="card result-card" aria-labelledby="heading-stu-preview">
+          <div class="card-head">
+            <div>
+              <h2 id="heading-stu-preview"><span class="step-idx">02</span> Hasil Evaluasi Langsung</h2>
+              <p class="helper-text">Konversi otomatis data mahasiswa menjadi proposisi <code>P</code>, <code>Q</code>, dan <code>R</code>.</p>
+            </div>
+          </div>
+
+          <!-- Dual Badge: Status Akademik + Nilai Logika -->
+          <div class="dual-badges">
+            <div id="stu-status-badge" class="result-badge is-false">
+              <span class="badge-label">Status Kelulusan</span>
+              <strong id="stu-status-text">TIDAK LULUS</strong>
+              <span id="stu-status-reason" class="badge-sub">Nilai di bawah 80</span>
+            </div>
+            <div id="stu-logic-badge" class="result-badge is-true">
+              <span class="badge-label">Uji Ekspresi Logika</span>
+              <strong id="stu-logic-text">BENAR (T)</strong>
+              <code id="stu-logic-expr" class="badge-code">P → (Q → R)</code>
+            </div>
+          </div>
+
+          <!-- Pemetaan Proposisi -->
+          <div id="stu-props" class="prop-list"></div>
+
+          <!-- Ringkasan Langkah Logika -->
+          <div id="stu-steps" class="stu-steps-mini"></div>
+        </section>
+      </div>
+
+      <!-- Tabel Rekap Data Mahasiswa -->
+      <section class="card" aria-labelledby="heading-stu-table">
+        <div class="card-head table-head-wrap">
+          <div>
+            <h2 id="heading-stu-table"><span class="step-idx">03</span> Daftar Rekap Kehadiran &amp; Kelulusan Mahasiswa</h2>
+            <p class="helper-text">
+              Seluruh baris dievaluasi ulang otomatis sesuai <strong>Metode Logika</strong> dan <strong>Batas Kehadiran</strong> yang sedang dipilih. Batas nilai tetap <strong>≥ 80</strong>.
+            </p>
+          </div>
+          <div class="table-actions">
+            <button id="btn-stu-csv" type="button" class="btn btn-outline btn-sm">Unduh CSV Rekap</button>
+            <button id="btn-stu-reset" type="button" class="btn btn-ghost btn-sm">Reset Contoh</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="truth-table student-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th class="text-left">Mahasiswa</th>
+                <th>Hadir (%)</th>
+                <th>Nilai</th>
+                <th>P</th>
+                <th>Q</th>
+                <th>R</th>
+                <th>Status Kelulusan</th>
+                <th id="stu-th-method" class="col-result">P → (Q → R)</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="stu-tbody"></tbody>
+          </table>
+        </div>
+        <p class="table-footnote">
+          Keterangan: <strong>P</strong> = Kehadiran ≥ batas hadir, <strong>Q</strong> = Nilai ≥ 80 (di bawah 80 = <strong>F</strong>), <strong>R</strong> = Status kelulusan (<strong>T</strong> hanya bila P dan Q keduanya Benar).
+        </p>
+      </section>
+    </section>
+
+    <!-- ==================== VIEW 1: SIMULATOR ==================== -->
+    <section id="view-simulator" class="view" role="tabpanel" aria-labelledby="tab-simulator" hidden>
+      <!-- Pengantar Singkat Editorial -->
+      <div class="intro-strip">
+        <p class="intro-lead">
+          Uji dan evaluasi aturan <strong>kehadiran mahasiswa</strong> hingga <strong>kelulusan mata kuliah</strong> menggunakan ekspresi logika <strong>Implikasi</strong> (<code>→</code>) dan <strong>Bi-Implikasi</strong> (<code>↔</code>) lebih dari dua operan.
+        </p>
+      </div>
+
+      <!-- Baris Input & Preset -->
+      <section class="card input-card" aria-labelledby="heading-expr">
+        <div class="card-head">
+          <div>
+            <h2 id="heading-expr"><span class="step-idx">01</span> Susun Ekspresi Logika</h2>
+            <p class="helper-text">
+              Ketik ekspresi atau gunakan tombol simbol di bawah. Mendukung <code>-&gt;</code>, <code>&lt;-&gt;</code>, <code>~</code>, dan kurung <code>()</code> (maks. 5 operan).
+            </p>
+          </div>
+          <span class="scope-badge">Fokus · → &nbsp;↔ &nbsp;¬</span>
+        </div>
+
+        <div class="expression-row">
+          <label for="expr-input" class="sr-only">Ekspresi Logika</label>
+          <input
+            id="expr-input"
+            type="text"
+            class="expr-input"
+            value="P → Q → R"
+            placeholder="Contoh: P → Q → R atau P ↔ Q ↔ R"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="btn-eval" class="btn btn-primary" type="button">Uji Ekspresi</button>
+        </div>
+
+        <!-- Keyboard Simbol Cepat -->
+        <div class="keypad" aria-label="Tombol simbol logika">
+          <div class="keypad-group">
+            <span class="keypad-label">Operan:</span>
+            <button type="button" class="key-btn key-var" data-insert="P">P</button>
+            <button type="button" class="key-btn key-var" data-insert="Q">Q</button>
+            <button type="button" class="key-btn key-var" data-insert="R">R</button>
+            <button type="button" class="key-btn key-var" data-insert="S">S</button>
+            <button type="button" class="key-btn key-var" data-insert="T">T</button>
+          </div>
+          <div class="keypad-group">
+            <span class="keypad-label">Operator:</span>
+            <button type="button" class="key-btn key-op" data-insert=" → " title="Implikasi (Jika... maka...)">→ <span class="key-hint">Implikasi</span></button>
+            <button type="button" class="key-btn key-op" data-insert=" ↔ " title="Bi-Implikasi (...jika dan hanya jika...)">↔ <span class="key-hint">Bi-Implikasi</span></button>
+            <button type="button" class="key-btn key-op" data-insert="¬" title="Negasi (Tidak...)">¬ <span class="key-hint">Negasi</span></button>
+            <button type="button" class="key-btn" data-insert="(">(</button>
+            <button type="button" class="key-btn" data-insert=")">)</button>
+          </div>
+          <div class="keypad-group keypad-actions">
+            <button type="button" id="btn-backspace" class="key-btn key-util" title="Hapus karakter terakhir">⌫ Hapus</button>
+            <button type="button" id="btn-clear" class="key-btn key-util" title="Kosongkan ekspresi">Bersihkan</button>
+          </div>
+        </div>
+
+        <!-- Pesan Error Validasi -->
+        <div id="error-box" class="alert alert-error hidden" role="alert"></div>
+
+        <!-- Pengaturan Asosiatif -->
+        <div class="options-bar">
+          <div class="assoc-group" role="radiogroup" aria-label="Aturan pengelompokan operan berantai">
+            <span class="options-label">Pengelompokan tanpa kurung:</span>
+            <label class="radio-pill">
+              <input type="radio" name="assoc" value="right" checked />
+              <span>Asosiatif Kanan <small>(Standar: P → (Q → R))</small></span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="assoc" value="left" />
+              <span>Asosiatif Kiri <small>((P → Q) → R)</small></span>
+            </label>
+          </div>
+          <button id="btn-compare" class="btn btn-outline" type="button">
+            Bandingkan Kiri vs Kanan
+          </button>
+        </div>
+
+        <!-- Contoh Kasus Cepat (Presets) -->
+        <div class="presets-section">
+          <span class="options-label">Contoh kasus pembelajaran (&gt; 2 operan):</span>
+          <div id="preset-list" class="preset-list"></div>
+          <div id="preset-context" class="preset-context hidden"></div>
+        </div>
+      </section>
+
+      <!-- Konten Hasil (disembunyikan jika error) -->
+      <div id="simulator-results">
+        <!-- Baris 2 Kolom: Nilai Operan + Ringkasan Hasil -->
+        <div class="grid-two">
+          <section class="card" aria-labelledby="heading-vars">
+            <div class="card-head">
+              <h2 id="heading-vars"><span class="step-idx">02</span> Nilai Kebenaran Operan</h2>
+              <div class="mini-actions">
+                <button id="btn-all-true" type="button" class="link-btn">Semua Benar</button>
+                <span aria-hidden="true">·</span>
+                <button id="btn-all-false" type="button" class="link-btn">Semua Salah</button>
+              </div>
+            </div>
+            <p class="helper-text">
+              Klik tombol untuk mengubah nilai setiap proposisi antara <strong>Benar (T)</strong> dan <strong>Salah (F)</strong>.
+            </p>
+            <div id="var-controls" class="var-controls"></div>
+          </section>
+
+          <section class="card result-card" aria-labelledby="heading-result">
+            <h2 id="heading-result"><span class="step-idx">03</span> Hasil Penalaran</h2>
+            <div class="result-display">
+              <div id="final-badge" class="result-badge is-true">
+                <span class="badge-label">Hasil Akhir</span>
+                <strong id="final-value-text">BENAR (T)</strong>
+              </div>
+              <div class="result-meta">
+                <div class="meta-row">
+                  <span class="meta-key">Ekspresi uji:</span>
+                  <code id="meta-input" class="meta-val">P → Q → R</code>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-key">Bentuk evaluasi:</span>
+                  <code id="meta-grouped" class="meta-val">(P → (Q → R))</code>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-key">Sifat ekspresi:</span>
+                  <span id="meta-classification" class="class-chip">Kontingensi</span>
+                </div>
+              </div>
+            </div>
+            <div id="edu-notes" class="edu-notes"></div>
+          </section>
+        </div>
+
+        <!-- Panel Perbandingan Kiri vs Kanan (Muncul Saat Aktif) -->
+        <section id="compare-panel" class="card compare-card hidden" aria-labelledby="heading-compare">
+          <div class="card-head">
+            <h2 id="heading-compare">Perbandingan Pengelompokan: Asosiatif Kiri vs Kanan</h2>
+            <button id="btn-close-compare" type="button" class="btn btn-sm btn-ghost">Tutup</button>
+          </div>
+          <div id="compare-summary" class="compare-summary"></div>
+        </section>
+
+        <!-- Baris 2 Kolom: Langkah Penalaran & Pohon Ekspresi -->
+        <div class="grid-steps-tree">
+          <section class="card" aria-labelledby="heading-steps">
+            <div class="card-head">
+              <h2 id="heading-steps"><span class="step-idx">04</span> Langkah Penalaran Bertahap</h2>
+              <span class="helper-chip">Urutan evaluasi dari dalam ke luar</span>
+            </div>
+            <ol id="steps-list" class="steps-list"></ol>
+          </section>
+
+          <section class="card" aria-labelledby="heading-tree">
+            <div class="card-head">
+              <h2 id="heading-tree">Visualisasi Pohon Ekspresi</h2>
+              <div class="legend">
+                <span class="legend-item"><i class="dot dot-true"></i> Benar (T)</span>
+                <span class="legend-item"><i class="dot dot-false"></i> Salah (F)</span>
+              </div>
+            </div>
+            <p class="helper-text">
+              Setiap simpul menunjukkan operator atau operan beserta hasil evaluasinya untuk kombinasi nilai saat ini.
+            </p>
+            <div class="tree-wrapper">
+              <svg id="expr-tree-svg" role="img" aria-label="Diagram pohon evaluasi ekspresi logika"></svg>
+            </div>
+          </section>
+        </div>
+
+        <!-- Tabel Kebenaran Lengkap -->
+        <section class="card" aria-labelledby="heading-table">
+          <div class="card-head table-head-wrap">
+            <div>
+              <h2 id="heading-table"><span class="step-idx">05</span> Tabel Kebenaran Lengkap</h2>
+              <p id="table-stats" class="helper-text"></p>
+            </div>
+            <div class="table-actions">
+              <button id="btn-export-csv" type="button" class="btn btn-outline btn-sm">
+                Unduh CSV (untuk Laporan)
+              </button>
+              <button id="btn-print" type="button" class="btn btn-outline btn-sm">
+                Cetak Halaman
+              </button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table id="truth-table" class="truth-table">
+              <thead id="truth-thead"></thead>
+              <tbody id="truth-tbody"></tbody>
+            </table>
+          </div>
+          <p class="table-footnote">
+            Baris yang disorot menunjukkan kombinasi nilai yang sedang aktif di bagian <strong>02 · Nilai Kebenaran Operan</strong>. Klik baris mana saja pada tabel untuk langsung mengujinya.
+          </p>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: MATERI & LAPORAN ==================== -->
+    <section id="view-guide" class="view" role="tabpanel" aria-labelledby="tab-guide" hidden>
+      <!-- Pengantar Aturan Dasar -->
+      <section class="card">
+        <h2>Ringkasan Aturan Logika Dasar</h2>
+        <p class="helper-text">
+          Aplikasi ini menggunakan konvensi logika proposisional klasik dengan nilai <strong>T</strong> (True / Benar / 1) dan <strong>F</strong> (False / Salah / 0).
+        </p>
+
+        <div class="grid-three">
+          <div class="mini-card">
+            <h3>Negasi (<code>¬A</code>)</h3>
+            <p class="mini-desc">Membalik nilai kebenaran dari sebuah pernyataan.</p>
+            <table class="basic-table">
+              <thead><tr><th>A</th><th>¬A</th></tr></thead>
+              <tbody>
+                <tr><td><span class="val-pill t">T</span></td><td><span class="val-pill f">F</span></td></tr>
+                <tr><td><span class="val-pill f">F</span></td><td><span class="val-pill t">T</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mini-card">
+            <h3>Implikasi (<code>A → B</code>)</h3>
+            <p class="mini-desc">"Jika A, maka B." Hanya <strong>SALAH</strong> ketika A benar dan B salah.</p>
+            <table class="basic-table">
+              <thead><tr><th>A</th><th>B</th><th>A → B</th></tr></thead>
+              <tbody>
+                <tr><td><span class="val-pill t">T</span></td><td><span class="val-pill t">T</span></td><td><span class="val-pill t">T</span></td></tr>
+                <tr><td><span class="val-pill t">T</span></td><td><span class="val-pill f">F</span></td><td><span class="val-pill f">F</span></td></tr>
+                <tr><td><span class="val-pill f">F</span></td><td><span class="val-pill t">T</span></td><td><span class="val-pill t">T</span></td></tr>
+                <tr><td><span class="val-pill f">F</span></td><td><span class="val-pill f">F</span></td><td><span class="val-pill t">T</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mini-card">
+            <h3>Bi-Implikasi (<code>A ↔ B</code>)</h3>
+            <p class="mini-desc">"A jika dan hanya jika B." <strong>BENAR</strong> bila kedua nilai sama.</p>
+            <table class="basic-table">
+              <thead><tr><th>A</th><th>B</th><th>A ↔ B</th></tr></thead>
+              <tbody>
+                <tr><td><span class="val-pill t">T</span></td><td><span class="val-pill t">T</span></td><td><span class="val-pill t">T</span></td></tr>
+                <tr><td><span class="val-pill t">T</span></td><td><span class="val-pill f">F</span></td><td><span class="val-pill f">F</span></td></tr>
+                <tr><td><span class="val-pill f">F</span></td><td><span class="val-pill t">T</span></td><td><span class="val-pill f">F</span></td></tr>
+                <tr><td><span class="val-pill f">F</span></td><td><span class="val-pill f">F</span></td><td><span class="val-pill t">T</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Konsep Kunci > 2 Operan -->
+      <section class="card">
+        <h2>Mengapa Ekspresi &gt; 2 Operan Perlu Perhatian Khusus?</h2>
+        <div class="grid-two">
+          <div class="callout-box callout-amber">
+            <h3>1. Implikasi Tidak Asosiatif</h3>
+            <p>
+              Pada 3 operan atau lebih, posisi tanda kurung pada operator Implikasi dapat <strong>mengubah hasil akhir</strong>.
+            </p>
+            <p class="example-eq">
+              Contoh saat <code>P = F, Q = F, R = F</code>:<br />
+              • Kanan: <code>F → (F → F) = F → T = <strong>T</strong></code><br />
+              • Kiri: <code>(F → F) → F = T → F = <strong>F</strong></code>
+            </p>
+            <p class="small-note">
+              Karena itulah dalam literatur logika standar, implikasi berantai tanpa kurung dibaca <strong>asosiatif kanan</strong>.
+            </p>
+          </div>
+
+          <div class="callout-box callout-teal">
+            <h3>2. Bi-Implikasi Bersifat Asosiatif (Uji Paritas)</h3>
+            <p>
+              Berbeda dengan implikasi, <code>(P ↔ Q) ↔ R</code> selalu menghasilkan nilai yang <strong>sama persis</strong> dengan <code>P ↔ (Q ↔ R)</code>.
+            </p>
+            <p class="example-eq">
+              • Bernilai <strong>T</strong> jika jumlah operan bernilai <strong>F</strong> adalah <em>genap</em> (0, 2, 4, ...).<br />
+              • Contoh <code>P = F, Q = F, R = T</code> → 2 buah F (genap) → hasil <strong>T</strong>.
+            </p>
+            <p class="small-note">
+              <em>Catatan penting:</em> Evaluasi biner <code>P ↔ Q ↔ R</code> berbeda dari makna kalimat sehari-hari "ketiganya sama" (<code>(P ↔ Q) ∧ (Q ↔ R)</code>). Misalnya saat <code>P=T, Q=F, R=F</code>, hasil <code>(P ↔ Q) ↔ R = T</code>.
+            </p>
+          </div>
+        </div>
+
+        <div class="precedence-box">
+          <h3>Urutan Prioritas Operator (Precedence)</h3>
+          <ol class="precedence-list">
+            <li><strong>Tanda Kurung <code>( )</code></strong> — Selalu dievaluasi terlebih dahulu.</li>
+            <li><strong>Negasi <code>¬</code></strong> — Prioritas tertinggi di antara operator logika.</li>
+            <li><strong>Implikasi <code>→</code></strong> — Lebih tinggi dari bi-implikasi (mis. <code>P → Q ↔ R</code> dibaca <code>(P → Q) ↔ R</code>).</li>
+            <li><strong>Bi-Implikasi <code>↔</code></strong> — Prioritas terendah.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Kerangka Laporan Akademik -->
+      <section class="card report-card">
+        <div class="card-head">
+          <div>
+            <h2>Draf Kerangka Laporan Akademik</h2>
+            <p class="helper-text">
+              Ringkasan berikut disesuaikan langsung dengan fitur aplikasi ini agar mudah dijadikan acuan penyusunan laporan.
+            </p>
+          </div>
+          <button id="btn-copy-report" type="button" class="btn btn-primary btn-sm">
+            Salin Draf Laporan
+          </button>
+        </div>
+
+        <div id="report-draft" class="report-grid">
+          <div class="report-block">
+            <h3>A. Identifikasi Masalah</h3>
+            <ul>
+              <li>Penentuan status <strong>kelulusan mahasiswa</strong> berdasarkan syarat <strong>kehadiran</strong> dan <strong>nilai akhir (nilai di bawah 80 tidak lulus)</strong> sering melibatkan lebih dari dua pernyataan (proposisi), sehingga perlu diuji dengan logika multi-operan.</li>
+              <li>Banyak pembelajar keliru menganggap operator implikasi (<code>→</code>) bersifat asosiatif, sehingga mengabaikan perbedaan antara <code>(P → Q) → R</code> dan <code>P → (Q → R)</code> pada aturan akademik berantai.</li>
+              <li>Evaluasi manual tabel kebenaran dan rekap data mahasiswa untuk aturan kehadiran serta kelulusan memakan waktu dan rentan kesalahan hitung.</li>
+              <li>Diperlukan aplikasi bantu sederhana dengan halaman login agar dosen atau petugas akademik dapat menguji data mahasiswa sekaligus memahami alur penalaran secara visual.</li>
+            </ul>
+          </div>
+
+          <div class="report-block">
+            <h3>B. Tujuan Pembuatan Aplikasi</h3>
+            <ul>
+              <li>Membangun program web sederhana <em>Logic Reasoning Simulator</em> dengan halaman login untuk mengevaluasi <strong>kehadiran dan kelulusan mahasiswa</strong> dengan aturan <strong>nilai &lt; 80 tidak lulus</strong>.</li>
+              <li>Menerapkan metode logika <strong>Implikasi (<code>→</code>)</strong> dan <strong>Bi-Implikasi (<code>↔</code>)</strong> multi-operan pada data mahasiswa maupun ekspresi bebas.</li>
+              <li>Menyediakan visualisasi langkah penalaran bertahap (<em>step-by-step</em>), pohon ekspresi SVG, dan tabel kebenaran otomatis lengkap beserta klasifikasi sifat logika (<em>Tautologi</em>, <em>Kontradiksi</em>, <em>Kontingensi</em>).</li>
+              <li>Menunjukkan perbandingan pengelompokan asosiatif kiri dan kanan pada ekspresi berantai tanpa tanda kurung.</li>
+            </ul>
+          </div>
+
+          <div class="report-block">
+            <h3>C. Manfaat Aplikasi</h3>
+            <ul>
+              <li><strong>Bagi Mahasiswa/Pelajar:</strong> Memahami secara transparan keterkaitan batas kehadiran, batas nilai 80, dan status kelulusan melalui logika implikasi serta bi-implikasi.</li>
+              <li><strong>Bagi Dosen/Pengajar:</strong> Mempermudah simulasi evaluasi data mahasiswa dan menjadi alat peraga interaktif di kelas untuk menunjukkan contoh pembeda (<em>counterexample</em>).</li>
+              <li><strong>Secara Akademik/Teknis:</strong> Menjadi contoh penerapan struktur data pohon sintaks abstrak (AST) dan <em>recursive descent parser</em> yang dikemas dalam aplikasi pendidikan sederhana.</li>
+            </ul>
+          </div>
+
+          <div class="report-block">
+            <h3>D. Batasan Masalah</h3>
+            <ul>
+              <li>Aturan nilai kelulusan ditetapkan secara tegas: <strong>nilai di bawah 80 (&lt; 80) dinyatakan tidak lulus</strong>, dan batas kehadiran default <strong>75%</strong> (dapat disesuaikan pada form evaluasi).</li>
+              <li>Operator logika difokuskan pada <strong>Implikasi (<code>→</code>)</strong>, <strong>Bi-Implikasi (<code>↔</code>)</strong>, operator bantu <strong>Negasi (<code>¬</code>)</strong>, dan tanda kurung <code>()</code>. Operator konjungsi (<code>∧</code>) dan disjungsi (<code>∨</code>) tidak disertakan agar pembahasan tetap terfokus.</li>
+              <li>Simulator bebas mendukung maksimal <strong>5 operan unik</strong> (hingga 32 baris tabel kebenaran) dalam logika proposisional klasik dua nilai (<em>Benar</em> / <em>Salah</em>).</li>
+              <li>Halaman login dan penyimpanan rekap data mahasiswa berjalan di sisi klien (<em>client-side</em> menggunakan HTML, CSS, JavaScript, dan <code>localStorage</code>) tanpa server backend atau basis data eksternal.</li>
+            </ul>
+          </div>
+        </div>
+        <div id="copy-toast" class="copy-toast hidden" role="status">
+          Draf laporan berhasil disalin ke papan klip!
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Logic Reasoning Simulator — Studi Kasus Kehadiran &amp; Kelulusan Mahasiswa</span>
+      <span>Berjalan lokal di browser (HTML · CSS · JavaScript)</span>
+    </div>
+  </footer>
+  </div>
+
+  <script src="logic-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
